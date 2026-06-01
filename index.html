@@ -837,13 +837,24 @@
         style="background:transparent;color:#64748b;border:0.5px solid #cbd5e1;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px">
         <i class="ti ti-clock-exclamation" style="font-size:14px" aria-hidden="true"></i> Lojas sem lançamento
       </button>
+      <button id="btnExportCSV" onclick="gerarExcelContextual()" class="hidden"
+        style="margin-left:auto;background:#059669;color:white;border:none;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;display:none;align-items:center;gap:6px">
+        <i class="ti ti-file-spreadsheet" style="font-size:14px" aria-hidden="true"></i>
+        <span id="btnExportCSVLabel">Gerar Excel</span>
+        <span id="btnExportCSVCtx" style="font-size:9px;background:rgba(255,255,255,.2);border-radius:4px;padding:1px 5px">Produtos</span>
+      </button>
     </div>
 
     <!-- Filtros -->
     <div class="bg-white rounded-2xl shadow p-4 mb-4">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <h2 class="text-base font-semibold text-blue-700">🔍 Controle de Filtro</h2>
-        <div class="flex items-center gap-2 flex-wrap">
+      <!-- Cabeçalho clicável do accordeão -->
+      <div class="flex flex-wrap items-center justify-between gap-3 cursor-pointer" onclick="toggleFiltrosPrincipal()">
+        <div style="display:flex;align-items:center;gap:8px">
+          <i class="ti ti-list-search" style="font-size:18px;color:#1d4ed8" aria-hidden="true"></i>
+          <h2 class="text-base font-semibold text-blue-700">Controle de Filtro</h2>
+          <i id="filtroChevron" class="ti ti-chevron-down" style="font-size:16px;color:#64748b;transition:transform .2s" aria-hidden="true"></i>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap" onclick="event.stopPropagation()">
           <span class="text-xs font-medium text-slate-500">De</span>
           <input id="filtroDataInicio" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA"
             oninput="mascaraData(this);_atualizarFiltroData()"
@@ -856,6 +867,8 @@
             style="display:none;background:none;border:0.5px solid #cbd5e1;border-radius:8px;padding:4px 8px;font-size:12px;color:#64748b;cursor:pointer;line-height:1">✕</button>
         </div>
       </div>
+      <!-- Área colapsável -->
+      <div id="filtrosPrincipalBody" style="display:none;margin-top:12px">
       <div id="filtroDataBadge" style="display:none;margin-bottom:10px">
         <span style="display:inline-flex;align-items:center;background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:3px 10px;font-size:11px;color:#1d4ed8">
           <span id="filtroDataBadgeTexto"></span>
@@ -875,12 +888,6 @@
         <select id="filtroFabrica" onchange="renderTabela()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
           <option value="">Todas as Fábricas</option>
         </select>
-        <select id="filtroRede" onchange="renderTabela()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-          <option value="">Todas as Redes</option>
-        </select>
-        <select id="filtroProduto" onchange="renderTabela()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-          <option value="">Todos os Produtos</option>
-        </select>
         <div id="filtrosAdmin" class="hidden contents">
           <!-- Vendedor: vê filtro de Promotor -->
           <select id="filtroPromotorVend" onchange="renderTabela()" class="hidden border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
@@ -894,18 +901,37 @@
             <option value="">Todas as UFs</option>
           </select>
         </div>
-        <button id="btnExportCSV" onclick="abrirModalExcel()"
-          class="hidden bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg px-4 py-2 transition">
-          📊 Gerar Excel
-        </button>
+        <select id="filtroRede" onchange="renderTabela()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+          <option value="">Todas as Redes</option>
+        </select>
+        <select id="filtroProduto" onchange="renderTabela()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+          <option value="">Todos os Produtos</option>
+        </select>
       </div>
-      <!-- Filtros específicos da view Lojas sem lançamento -->
-      <div id="filtrosLojas" class="hidden flex flex-wrap gap-3 items-center mt-2">
+      </div><!-- fim filtrosPrincipalBody -->
+    </div>
+
+    <!-- Card de filtros da view Lojas sem lançamento -->
+    <div id="cardFiltrosLojas" class="hidden bg-white rounded-2xl shadow p-4 mb-4" style="border:1px solid #bfdbfe">
+      <div class="flex items-center justify-between cursor-pointer" onclick="toggleFiltrosLojasCard()">
+        <div style="display:flex;align-items:center;gap:8px">
+          <i class="ti ti-list-search" style="font-size:18px;color:#1d4ed8" aria-hidden="true"></i>
+          <h2 class="text-base font-semibold text-blue-700">Filtros — Lojas sem lançamento</h2>
+          <i id="lojasCardChevron" class="ti ti-chevron-down" style="font-size:15px;color:#64748b;transition:transform .2s" aria-hidden="true"></i>
+        </div>
+      </div>
+      <div id="filtrosLojas" class="flex flex-wrap gap-3 items-center mt-3 pt-3" style="border-top:0.5px solid #bfdbfe">
         <select id="filtroLojaSit" onchange="renderLojasSemLanc()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
           <option value="">Todas as situações</option>
           <option value="critico">🔴 Crítico</option>
           <option value="atencao">🟡 Atenção</option>
           <option value="emdia">🟢 Em dia</option>
+        </select>
+        <select id="filtroLojaVendedor" onchange="renderLojasSemLanc()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white" style="display:none">
+          <option value="">Todos os Vendedores</option>
+        </select>
+        <select id="filtroLojaPromotor" onchange="renderLojasSemLanc()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white" style="display:none">
+          <option value="">Todos os Promotores</option>
         </select>
         <select id="filtroLojaUF" onchange="renderLojasSemLanc()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
           <option value="">Todas as UFs</option>
@@ -913,10 +939,6 @@
         <select id="filtroLojaRede" onchange="renderLojasSemLanc()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
           <option value="">Todas as Redes</option>
         </select>
-        <button id="btnExcelLojas" onclick="exportarLojasExcel()"
-          class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg px-4 py-2 transition flex items-center gap-2">
-          <i class="ti ti-file-spreadsheet" style="font-size:15px" aria-hidden="true"></i> Gerar Excel
-        </button>
       </div>
     </div>
 
@@ -1111,6 +1133,12 @@
           </div>
         </div>
       </div>
+      <!-- Cabeçalho acordeão filtros Excel -->
+      <div onclick="toggleFiltrosExcel()" class="cursor-pointer flex items-center justify-between mb-2 p-2 rounded-lg hover:bg-slate-50 transition">
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Filtros adicionais</span>
+        <i id="xlsxChevron" class="ti ti-chevron-down" style="font-size:15px;color:#64748b;transition:transform .2s"></i>
+      </div>
+      <div id="xlsxFiltrosBody" style="display:none">
       <div class="grid grid-cols-2 gap-3 mb-3">
         <div>
           <label class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1 block">Status <span class="text-xs font-normal normal-case text-slate-400">(múltipla seleção)</span></label>
@@ -1167,6 +1195,7 @@
         <label class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1 block">Busca</label>
         <input id="xlsxFiltroBusca" oninput="xlsxContarProdutos()" type="text" placeholder="Produto, promotor, loja, fábrica..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white" />
       </div>
+      </div><!-- fim xlsxFiltrosBody -->
       <!-- Contador -->
       <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 flex items-center gap-2 mb-4">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
@@ -1692,24 +1721,25 @@ function entrarNoApp(user) {
     if (labelUF) labelUF.innerHTML = 'UF *';
     if (hintUF)  hintUF.classList.add('hidden');
   }
-  // Destacar campos Produto e Loja para promotor (borda azul)
-  const camposDestaque = ['f_produto_busca','f_loja_busca'];
-  const labelsDestaque = ['label_promotor']; // apenas referência — usamos seletores diretos
+  // Destacar campos Loja, Produto e Quantidade para promotor — Opção 1 (azul suave)
+  const camposDestaque = ['f_produto_busca', 'f_loja_busca', 'f_quantidade'];
   camposDestaque.forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     if (user.role === 'promotor') {
-      el.style.border     = '2px solid #3b82f6';
-      el.style.boxShadow  = '0 0 0 3px rgba(59,130,246,0.12)';
+      el.style.border          = '2px solid #3b82f6';
+      el.style.backgroundColor = '#eff6ff';
+      el.style.color           = '#1e40af';
     } else {
-      el.style.border     = '';
-      el.style.boxShadow  = '';
+      el.style.border          = '';
+      el.style.backgroundColor = '';
+      el.style.color           = '';
     }
   });
-  // Labels Produto e Loja em azul para promotor
+  // Labels Loja, Produto e Quantidade em azul para promotor
   document.querySelectorAll('#prodForm label').forEach(lbl => {
     const txt = lbl.textContent || '';
-    if (txt.includes('Produto') || txt.includes('Loja')) {
+    if (txt.includes('Produto') || txt.includes('Loja') || txt.includes('Quantidade')) {
       lbl.style.color      = user.role === 'promotor' ? '#1d4ed8' : '';
       lbl.style.fontWeight = user.role === 'promotor' ? '700' : '';
     }
@@ -1719,7 +1749,11 @@ function entrarNoApp(user) {
   if (btnSF) btnSF.classList.remove('hidden');
   document.getElementById('btnAdmin').classList.toggle('hidden', user.role !== 'admin');
   const btnCSV = document.getElementById('btnExportCSV');
-  if (btnCSV) btnCSV.classList.toggle('hidden', user.role !== 'admin' && user.role !== 'vendedor' && user.role !== 'diretor');
+  if (btnCSV) {
+    const mostrar = user.role === 'admin' || user.role === 'vendedor' || user.role === 'diretor';
+    btnCSV.style.display = mostrar ? 'inline-flex' : 'none';
+    btnCSV.classList.toggle('hidden', !mostrar);
+  }
   // Mostrar barra de alternância de view para admin/vendedor/diretor
   const toggleBar = document.getElementById('viewToggleBar');
   if (toggleBar) toggleBar.classList.toggle('hidden', user.role === 'promotor');
@@ -2579,8 +2613,10 @@ function _onFocoLoja() {
   document.getElementById('f_loja_sel_aviso').style.display = 'none';
   const b = document.getElementById('f_loja_busca');
   if (b) { b.style.borderColor=''; b.style.backgroundColor=''; }
-  if (!(document.getElementById('f_loja').value||'').trim())
-    _filtrarSugestoesLoja((document.getElementById('f_loja_busca')?.value||'').trim());
+  // Só mostra sugestões se já tiver texto digitado (igual ao campo Produto)
+  const txt = (document.getElementById('f_loja_busca')?.value||'').trim();
+  if (!(document.getElementById('f_loja').value||'').trim() && txt)
+    _filtrarSugestoesLoja(txt);
 }
 
 function _onBlurLoja() {
@@ -2643,6 +2679,8 @@ function _filtrarSugestoesLoja(texto) {
   if (!drop) return;
   if ((document.getElementById('f_loja').value||'').trim()) { drop.style.display='none'; return; }
   const busca = texto.trim().toLowerCase();
+  // Só mostra sugestões se houver texto digitado (igual ao campo Produto)
+  if (!busca) { drop.style.display='none'; return; }
   const ufProm = (sessao && sessao.role === 'promotor') ? (sessao.uf||'') : '';
   let lista = lojas;
   if (ufProm) lista = lista.filter(l => (l.uf||'') === ufProm);
@@ -3286,23 +3324,16 @@ function renderTabela() {
   const fUF    =document.getElementById('filtroUF')?.value||'';
   const fFab   =document.getElementById('filtroFabrica')?.value||'';
 
-  const ufs=[ ...new Set(produtos.map(p=>p.uf)) ].sort();
-  const sUF=document.getElementById('filtroUF');
-  if (sUF) { const cur=sUF.value; sUF.innerHTML='<option value="">Todas as UFs</option>'+ufs.map(u=>`<option ${u===cur?'selected':''}>${u}</option>`).join(''); }
-
-  const fabs=[ ...new Set(produtos.map(p=>p.fabrica)) ].sort();
-  const sFab=document.getElementById('filtroFabrica');
-  if (sFab) { const cur=sFab.value; sFab.innerHTML='<option value="">Todas as Fábricas</option>'+fabs.map(f=>`<option ${f===cur?'selected':''}>${f}</option>`).join(''); }
-
-  const prods=[ ...new Set(produtos.map(p=>p.produto)) ].sort();
-  const sProd2=document.getElementById('filtroProduto');
-  if (sProd2) { const cur=sProd2.value; sProd2.innerHTML='<option value="">Todos os Produtos</option>'+prods.map(v=>`<option ${v===cur?'selected':''}>${v}</option>`).join(''); }
-  const fProd=sProd2?.value||'';
+  // Base de produtos filtrada pelas UFs do vendedor (para popular selects corretamente)
+  const isVendedorSessao = sessao && sessao.role === 'vendedor';
+  const produtosBase = isVendedorSessao && sessao.ufs?.length
+    ? produtos.filter(p => sessao.ufs.includes(p.uf))
+    : produtos;
 
   const fVendedor = document.getElementById('filtroVendedor')?.value || '';
-  const fRede = document.getElementById('filtroRede')?.value || '';
+  const fRede     = document.getElementById('filtroRede')?.value     || '';
 
-  // Popular select de Vendedores (admin/diretor)
+  // Popular select de Vendedores (admin/diretor) — sempre todas as opções
   const vendedores = usuarios.filter(u => u.role === 'vendedor').sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
   const sVend = document.getElementById('filtroVendedor');
   if (sVend) {
@@ -3315,7 +3346,47 @@ function renderTabela() {
       }).join('');
     if (vendedores.find(v=>v.nome===cur)) sVend.value=cur;
   }
-  const redesUnicas = [...new Set(lojas.map(l=>l.rede).filter(Boolean))].sort();
+
+  // ── Filtros em cascata para Diretor/Admin ───────────────────────
+  const isDirAdm = sessao?.role === 'diretor' || sessao?.role === 'admin';
+  const vendSel2  = fVendedor ? vendedores.find(v=>v.nome===fVendedor) : null;
+  const ufsVend2  = vendSel2?.ufs || [];
+
+  // Nível 1: produtos filtrados pelo Vendedor
+  const pN1 = isDirAdm && fVendedor && ufsVend2.length
+    ? produtosBase.filter(p => ufsVend2.includes(p.uf))
+    : produtosBase;
+
+  // Nível 2: produtos filtrados por Vendedor + Fábrica
+  const pN2 = fFab ? pN1.filter(p => p.fabrica === fFab) : pN1;
+
+  // Nível 3: produtos filtrados por Vendedor + Fábrica + UF
+  const pN3 = fUF ? pN2.filter(p => p.uf === fUF) : pN2;
+
+  // Nível 4: produtos filtrados por Vendedor + Fábrica + UF + Rede
+  const pN4 = fRede ? pN3.filter(p => { const lr=lojas.find(l=>normTxt(l.nome)===normTxt(p.loja)); return lr?.rede===fRede; }) : pN3;
+
+  // Popular Fábrica (baseado em N1: apenas Vendedor)
+  const sFab=document.getElementById('filtroFabrica');
+  const fabsOpts = isDirAdm ? [...new Set(pN1.map(p=>p.fabrica))].sort() : [...new Set(produtosBase.map(p=>p.fabrica))].sort();
+  if (sFab) { const cur=sFab.value; sFab.innerHTML='<option value="">Todas as Fábricas</option>'+fabsOpts.map(f=>`<option ${f===cur?'selected':''}>${f}</option>`).join(''); }
+
+  // Popular UF (baseado em N2: Vendedor + Fábrica)
+  const sUF=document.getElementById('filtroUF');
+  const ufsOpts = isDirAdm ? [...new Set(pN2.map(p=>p.uf))].sort() : [...new Set(produtosBase.map(p=>p.uf))].sort();
+  if (sUF) { const cur=sUF.value; sUF.innerHTML='<option value="">Todas as UFs</option>'+ufsOpts.map(u=>`<option ${u===cur?'selected':''}>${u}</option>`).join(''); }
+
+  // Popular Produto (baseado em N4: Vendedor + Fábrica + UF + Rede)
+  const sProd2=document.getElementById('filtroProduto');
+  const prodsOpts = isDirAdm ? [...new Set(pN4.map(p=>p.produto))].sort() : [...new Set(produtosBase.map(p=>p.produto))].sort();
+  if (sProd2) { const cur=sProd2.value; sProd2.innerHTML='<option value="">Todos os Produtos</option>'+prodsOpts.map(v=>`<option ${v===cur?'selected':''}>${v}</option>`).join(''); }
+  const fProd=sProd2?.value||'';
+
+  // Popular Rede (baseado em N3: Vendedor + Fábrica + UF)
+  const lojasNaBase = new Set((isDirAdm ? pN3 : produtosBase).map(p => normTxt(p.loja)));
+  const redesUnicas = [...new Set(
+    lojas.filter(l => lojasNaBase.has(normTxt(l.nome))).map(l=>l.rede).filter(Boolean)
+  )].sort();
   const sRede = document.getElementById('filtroRede');
   if (sRede) { const cur=sRede.value; sRede.innerHTML='<option value="">Todas as Redes</option>'+redesUnicas.map(v=>`<option ${v===cur?'selected':''}>${v}</option>`).join(''); }
 
@@ -3335,7 +3406,7 @@ function renderTabela() {
     if (fFab&&p.fabrica!==fFab) return false;
     if (fProd&&p.produto!==fProd) return false;
     // Filtro por vendedor (admin/diretor): mostra todos os produtos das UFs dele
-    if (fVendedor && ufsVendSel.length && !ufsVendSel.includes(p.uf)) return false;
+    if (fVendedor && ufsVend2.length && !ufsVend2.includes(p.uf)) return false;
     // Filtro por promotor (perfil vendedor)
     const fPromV = document.getElementById('filtroPromotorVend')?.value || '';
     if (fPromV && p.promotor !== fPromV) return false;
@@ -4416,6 +4487,42 @@ async function exportarXLSXConsolidado() {
   }
 }
 
+// ── Excel contextual (Produtos ou Lojas) ─────
+function gerarExcelContextual() {
+  if (_viewAtual === 'lojas') {
+    exportarLojasExcel();
+  } else {
+    abrirModalExcel();
+  }
+}
+
+// ── Accordeão — Filtros página principal ─────
+function toggleFiltrosPrincipal() {
+  const body    = document.getElementById('filtrosPrincipalBody');
+  const chevron = document.getElementById('filtroChevron');
+  const aberto  = body.style.display !== 'none';
+  body.style.display    = aberto ? 'none' : 'block';
+  chevron.style.transform = aberto ? '' : 'rotate(180deg)';
+}
+
+// ── Accordeão — Filtros Lojas sem lançamento ─
+function toggleFiltrosLojasCard() {
+  const body    = document.getElementById('filtrosLojas');
+  const chevron = document.getElementById('lojasCardChevron');
+  const aberto  = body.style.display !== 'none';
+  body.style.display    = aberto ? 'none' : 'flex';
+  chevron.style.transform = aberto ? '' : 'rotate(180deg)';
+}
+
+// ── Accordeão — Filtros modal Excel ──────────
+function toggleFiltrosExcel() {
+  const body    = document.getElementById('xlsxFiltrosBody');
+  const chevron = document.getElementById('xlsxChevron');
+  const aberto  = body.style.display !== 'none';
+  body.style.display    = aberto ? 'none' : 'block';
+  chevron.style.transform = aberto ? '' : 'rotate(180deg)';
+}
+
 // ── View: Lojas sem lançamento ───────────────
 let _viewAtual = 'produtos'; // 'produtos' | 'lojas'
 
@@ -4428,38 +4535,76 @@ function setView(v) {
   // Filtros produtos (busca, selects, datas)
   const filtrosProd  = document.getElementById('filtroDataBadge')?.parentElement?.querySelector('.flex.flex-wrap.gap-3');
   const filtrosBusca = document.getElementById('filtroDataBadge')?.parentElement?.querySelector('.flex.flex-wrap.items-center.justify-between');
-  const filtrosLojas = document.getElementById('filtrosLojas');
+  const filtrosLojas = document.getElementById('cardFiltrosLojas');
+
+  // Card de filtros de produtos
+  const cardFiltroProd = document.querySelector('#filtrosPrincipalBody')?.closest('.bg-white.rounded-2xl.shadow.p-4.mb-4');
 
   if (v === 'lojas') {
-    if (tabelaDiv) tabelaDiv.style.display = 'none';
-    if (lojasDiv)  lojasDiv.classList.remove('hidden');
+    if (tabelaDiv)    tabelaDiv.style.display = 'none';
+    if (lojasDiv)     lojasDiv.classList.remove('hidden');
     if (filtrosLojas) filtrosLojas.classList.remove('hidden');
-    // Ocultar filtros de produtos
-    document.querySelectorAll('.flex.flex-wrap.gap-3.items-center').forEach(el => {
-      if (el !== filtrosLojas) el.style.display = 'none';
-    });
-    document.querySelectorAll('.flex.flex-wrap.items-center.justify-between.gap-3').forEach(el => el.style.display = 'none');
+    if (cardFiltroProd) cardFiltroProd.style.display = 'none';
     document.getElementById('filtroDataBadge').style.display = 'none';
     btnProd.style.background  = 'transparent'; btnProd.style.color = '#64748b'; btnProd.style.border = '0.5px solid #cbd5e1';
     btnLojas.style.background = '#0e2841';      btnLojas.style.color = 'white';  btnLojas.style.border = 'none';
+    // Botão Excel → modo Lojas
+    const btnXL = document.getElementById('btnExportCSV');
+    const btnXLCtx = document.getElementById('btnExportCSVCtx');
+    if (btnXL) { btnXL.style.background = '#1e3a5f'; }
+    if (btnXLCtx) btnXLCtx.textContent = 'Lojas';
     // Popular filtros de lojas
     const ufsUnicas  = [...new Set(lojas.map(l=>l.uf).filter(Boolean))].sort();
     const redesUnicas= [...new Set(lojas.map(l=>l.rede).filter(Boolean))].sort();
     const selUF   = document.getElementById('filtroLojaUF');
     const selRede = document.getElementById('filtroLojaRede');
+    const selVendL= document.getElementById('filtroLojaVendedor');
     if (selUF)   { const cv=selUF.value;   selUF.innerHTML   = '<option value="">Todas as UFs</option>'  +ufsUnicas.map(u=>`<option ${u===cv?'selected':''}>${u}</option>`).join(''); }
     if (selRede) { const cv=selRede.value; selRede.innerHTML = '<option value="">Todas as Redes</option>'+redesUnicas.map(r=>`<option ${r===cv?'selected':''}>${r}</option>`).join(''); }
+    // Mostrar filtro Promotor só para vendedor
+    const selPromL = document.getElementById('filtroLojaPromotor');
+    if (selPromL) {
+      const isVend = sessao?.role === 'vendedor';
+      selPromL.style.display = isVend ? '' : 'none';
+      if (isVend) {
+        // Promotores das UFs do vendedor logado que já lançaram algo
+        const promsVend = [...new Set(
+          produtos.filter(p => sessao.ufs?.includes(p.uf)).map(p=>p.promotor).filter(Boolean)
+        )].sort();
+        const cv = selPromL.value;
+        selPromL.innerHTML = '<option value="">Todos os Promotores</option>' +
+          promsVend.map(p=>`<option ${p===cv?'selected':''}>${p}</option>`).join('');
+      }
+    }
+    // Mostrar filtro Vendedor só para admin e diretor
+    if (selVendL) {
+      const isAdmDir = sessao?.role === 'admin' || sessao?.role === 'diretor';
+      selVendL.style.display = isAdmDir ? '' : 'none';
+      if (isAdmDir) {
+        const vendedores = usuarios.filter(u => u.role === 'vendedor').sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+        const cv = selVendL.value;
+        selVendL.innerHTML = '<option value="">Todos os Vendedores</option>' +
+          vendedores.map(v => {
+            const ufsStr = (v.ufs||[]).join(' · ');
+            const label  = ufsStr ? `${v.nome} (${ufsStr})` : v.nome;
+            return `<option value="${v.nome}" ${v.nome===cv?'selected':''}>${label}</option>`;
+          }).join('');
+      }
+    }
     renderLojasSemLanc();
   } else {
-    if (tabelaDiv) tabelaDiv.style.display = '';
-    if (lojasDiv)  lojasDiv.classList.add('hidden');
+    if (tabelaDiv)    tabelaDiv.style.display = '';
+    if (lojasDiv)     lojasDiv.classList.add('hidden');
     if (filtrosLojas) filtrosLojas.classList.add('hidden');
-    // Restaurar filtros de produtos
-    document.querySelectorAll('.flex.flex-wrap.gap-3.items-center').forEach(el => { el.style.display = ''; });
-    document.querySelectorAll('.flex.flex-wrap.items-center.justify-between.gap-3').forEach(el => el.style.display = '');
+    if (cardFiltroProd) cardFiltroProd.style.display = '';
     _atualizarFiltroData(); // restaura badge corretamente com base nas datas preenchidas
     btnProd.style.background  = '#0e2841';     btnProd.style.color = 'white';   btnProd.style.border = 'none';
     btnLojas.style.background = 'transparent'; btnLojas.style.color = '#64748b'; btnLojas.style.border = '0.5px solid #cbd5e1';
+    // Botão Excel → modo Produtos
+    const btnXL2 = document.getElementById('btnExportCSV');
+    const btnXLCtx2 = document.getElementById('btnExportCSVCtx');
+    if (btnXL2) { btnXL2.style.background = '#059669'; }
+    if (btnXLCtx2) btnXLCtx2.textContent = 'Produtos';
   }
 }
 
@@ -4486,7 +4631,10 @@ function renderLojasSemLanc() {
     if (!prods.length) return null; // Ignorar lojas sem nenhum lançamento
     let ultData = null, promotorNome = '—';
     prods.forEach(p => {
-      const d = p.dataRegistro ? new Date(p.dataRegistro+'T00:00:00') : null;
+      // Usa o mais recente entre dataRegistro e dataAtualizacao
+      const dReg = p.dataRegistro    ? new Date(p.dataRegistro+'T00:00:00')    : null;
+      const dAtu = p.dataAtualizacao ? new Date(p.dataAtualizacao+'T00:00:00') : null;
+      const d    = (dReg && dAtu) ? (dAtu > dReg ? dAtu : dReg) : (dReg || dAtu);
       if (d && (!ultData || d > ultData)) { ultData = d; promotorNome = p.promotor || '—'; }
     });
     const diasSem = ultData ? Math.round((hoje - ultData) / 86400000) : 9999;
@@ -4494,14 +4642,60 @@ function renderLojasSemLanc() {
     return { loja, ultData, diasSem, promotorNome, st };
   }).filter(Boolean); // Remove lojas sem lançamento
 
-  // Aplicar filtros da view Lojas
-  const fSit  = document.getElementById('filtroLojaSit')?.value  || '';
-  const fUFL  = document.getElementById('filtroLojaUF')?.value   || '';
-  const fRedeL= document.getElementById('filtroLojaRede')?.value || '';
-  const linhasFiltradas = linhas.filter(({loja, st}) => {
-    if (fSit   && st !== fSit)               return false;
-    if (fUFL   && loja.uf !== fUFL)          return false;
-    if (fRedeL && loja.rede !== fRedeL)      return false;
+  // ── Filtros em cascata para Diretor/Admin ──────────────────────
+  const isDirAdmL = sessao?.role === 'diretor' || sessao?.role === 'admin';
+  const fVendL = document.getElementById('filtroLojaVendedor')?.value  || '';
+  const fUFL   = document.getElementById('filtroLojaUF')?.value        || '';
+  const fRedeL = document.getElementById('filtroLojaRede')?.value      || '';
+  const fSit   = document.getElementById('filtroLojaSit')?.value       || '';
+  const fPromL = document.getElementById('filtroLojaPromotor')?.value  || '';
+
+  const vendLSel = fVendL ? usuarios.find(u => u.role==='vendedor' && u.nome===fVendL) : null;
+  const ufsVendL = vendLSel?.ufs || [];
+
+  // Nível 1: filtrado por Vendedor
+  const lN1 = (isDirAdmL && fVendL && ufsVendL.length)
+    ? linhas.filter(({loja}) => ufsVendL.includes(loja.uf))
+    : linhas;
+
+  // Nível 2: filtrado por Vendedor + UF
+  const lN2 = fUFL ? lN1.filter(({loja}) => loja.uf === fUFL) : lN1;
+
+  // Nível 3: filtrado por Vendedor + UF + Rede
+  const lN3 = fRedeL ? lN2.filter(({loja}) => loja.rede === fRedeL) : lN2;
+
+  // ── Popular selects em cascata ──────────────────────────────────
+  if (isDirAdmL) {
+    // UF: opções baseadas no Vendedor (N1)
+    const selUFL = document.getElementById('filtroLojaUF');
+    if (selUFL) {
+      const ufsOpts = [...new Set(lN1.map(({loja})=>loja.uf).filter(Boolean))].sort();
+      const curU = selUFL.value;
+      selUFL.innerHTML = '<option value="">Todas as UFs</option>' + ufsOpts.map(u=>`<option ${u===curU?'selected':''}>${u}</option>`).join('');
+    }
+    // Rede: opções baseadas em Vendedor + UF (N2)
+    const selRedeL = document.getElementById('filtroLojaRede');
+    if (selRedeL) {
+      const redesOpts = [...new Set(lN2.map(({loja})=>loja.rede).filter(Boolean))].sort();
+      const curR = selRedeL.value;
+      selRedeL.innerHTML = '<option value="">Todas as Redes</option>' + redesOpts.map(r=>`<option ${r===curR?'selected':''}>${r}</option>`).join('');
+    }
+    // Situação: opções baseadas em Vendedor + UF + Rede (N3)
+    const selSit = document.getElementById('filtroLojaSit');
+    if (selSit) {
+      const sts = new Set(lN3.map(({st})=>st));
+      const sitOpts = [
+        {v:'critico', l:'🔴 Crítico'}, {v:'atencao', l:'🟡 Atenção'}, {v:'emdia', l:'🟢 Em dia'}
+      ].filter(s => sts.has(s.v));
+      const curS = selSit.value;
+      selSit.innerHTML = '<option value="">Todas as situações</option>' + sitOpts.map(s=>`<option value="${s.v}" ${s.v===curS?'selected':''}>${s.l}</option>`).join('');
+    }
+  }
+
+  // Filtro final (inclui todos os critérios)
+  const linhasFiltradas = lN3.filter(({loja, st, promotorNome}) => {
+    if (fSit   && st !== fSit)                                      return false;
+    if (fPromL && promotorNome !== fPromL)                          return false;
     return true;
   });
 
@@ -4877,6 +5071,8 @@ function salvarEdicao() {
     if (isoV) produtos[idx].validade = isoV;
     produtos[idx].und = document.getElementById('edit_und').value || produtos[idx].und;
   }
+  // Registrar data de atualização (usada em "Lojas sem lançamento")
+  produtos[idx].dataAtualizacao = new Date().toISOString().slice(0,10);
   salvar(); renderTabela();
   document.getElementById('editModal').classList.add('hidden');
   showToast('✅ Produto atualizado!','#166534');
