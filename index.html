@@ -723,6 +723,14 @@
           <p id="f_fabrica_hint" style="display:none;font-size:11px;color:#15803d;margin-top:3px">
             <i class="ti ti-circle-check" style="font-size:11px" aria-hidden="true"></i> Definida pelo produto selecionado
           </p>
+          <!-- Card de confirmação da fábrica -->
+          <div id="f_fabrica_card" style="display:none;border:1px solid #86efac;background:#f0fdf4;border-radius:8px;padding:8px 10px;align-items:center;gap:8px">
+            <i class="ti ti-circle-check" style="font-size:18px;color:#16a34a;flex-shrink:0" aria-hidden="true"></i>
+            <div style="flex:1;min-width:0">
+              <p id="f_fabrica_card_nome" style="font-size:13px;font-weight:600;color:#166534;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></p>
+              <p style="font-size:11px;color:#15803d;margin:0">Definida pelo produto selecionado</p>
+            </div>
+          </div>
         </div>
 
         <div class="flex flex-col gap-1 col-span-2">
@@ -792,14 +800,19 @@
             </button>
             <!-- UND compacto -->
             <div style="width:72px;flex-shrink:0;display:flex;flex-direction:column;gap:3px">
-              <label class="text-xs font-medium text-slate-600">UND *</label>
-              <div style="position:relative">
+              <label id="label_und" class="text-xs font-medium text-slate-600">UND *</label>
+              <div id="f_und_select_wrap" style="position:relative">
                 <select id="f_und" class="border border-slate-300 rounded-lg px-1 py-2 text-sm bg-white w-full text-center font-semibold" required>
                   <option value="">-</option>
                   <option value="PC">PC</option>
                   <option value="KG">KG</option>
                 </select>
                 <i id="f_und_lock" class="ti ti-lock" style="display:none;position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:12px;color:#94a3b8;pointer-events:none" aria-hidden="true"></i>
+              </div>
+              <!-- Card de confirmação UND -->
+              <div id="f_und_card" style="display:none;border:1px solid #86efac;background:#f0fdf4;border-radius:8px;padding:7px 8px;align-items:center;justify-content:center;gap:5px">
+                <i class="ti ti-circle-check" style="font-size:14px;color:#16a34a;flex-shrink:0" aria-hidden="true"></i>
+                <span id="f_und_card_valor" style="font-size:13px;font-weight:700;color:#166534"></span>
               </div>
             </div>
           </div>
@@ -1722,7 +1735,7 @@ function entrarNoApp(user) {
     if (hintUF)  hintUF.classList.add('hidden');
   }
   // Destacar campos Loja, Produto e Quantidade para promotor — Opção 1 (azul suave)
-  const camposDestaque = ['f_produto_busca', 'f_loja_busca', 'f_quantidade'];
+  const camposDestaque = ['f_produto_busca', 'f_loja_busca', 'f_quantidade', 'f_validade'];
   camposDestaque.forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -1739,7 +1752,7 @@ function entrarNoApp(user) {
   // Labels Loja, Produto e Quantidade em azul para promotor
   document.querySelectorAll('#prodForm label').forEach(lbl => {
     const txt = lbl.textContent || '';
-    if (txt.includes('Produto') || txt.includes('Loja') || txt.includes('Quantidade')) {
+    if (txt.includes('Produto') || txt.includes('Loja') || txt.includes('Quantidade') || txt.includes('Validade')) {
       lbl.style.color      = user.role === 'promotor' ? '#1d4ed8' : '';
       lbl.style.fontWeight = user.role === 'promotor' ? '700' : '';
     }
@@ -2542,15 +2555,19 @@ function _confirmarProdutoForm(nome, ean, codigo, und) {
   const info = [ean ? 'EAN: '+ean : '', codigo ? 'Cód: '+codigo : ''].filter(Boolean).join('  ·  ');
   document.getElementById('f_produto_card_info').textContent = info;
   document.getElementById('f_produto_card').style.display = 'flex';
-  // Auto-preencher e travar UND
+  // Auto-preencher e travar UND → mostrar card verde
   const undEl = document.getElementById('f_und');
   if (undEl && und) {
     undEl.value = und;
     undEl.disabled = true;
-    undEl.style.backgroundColor = '#f8fafc';
-    undEl.style.color = '#64748b';
-    document.getElementById('f_und_lock').style.display = '';
-    document.getElementById('f_und_hint').style.display = '';
+    // Ocultar select e mostrar card
+    const wrap = document.getElementById('f_und_select_wrap');
+    const card = document.getElementById('f_und_card');
+    const cardVal = document.getElementById('f_und_card_valor');
+    if (wrap) wrap.style.display = 'none';
+    if (card && cardVal) { cardVal.textContent = und; card.style.display = 'flex'; }
+    document.getElementById('f_und_lock').style.display = 'none';
+    document.getElementById('f_und_hint').style.display = 'none';
   }
   _travarFabrica();
 }
@@ -2558,23 +2575,33 @@ function _confirmarProdutoForm(nome, ean, codigo, und) {
 function _travarFabrica() {
   const el = document.getElementById('f_fabrica');
   if (!el) return;
+  const nomeFab = el.value || '';
+  // Ocultar select e mostrar card verde
   el.disabled = true;
-  el.style.backgroundColor = '#f8fafc';
-  el.style.color = '#64748b';
-  document.getElementById('f_fabrica_lock').style.display = '';
-  document.getElementById('f_fabrica_hint').style.display = '';
+  el.style.display = 'none';
+  document.getElementById('f_fabrica_lock').style.display = 'none';
+  document.getElementById('f_fabrica_hint').style.display = 'none';
+  const card = document.getElementById('f_fabrica_card');
+  const cardNome = document.getElementById('f_fabrica_card_nome');
+  if (card && cardNome && nomeFab) {
+    cardNome.textContent = nomeFab;
+    card.style.display = 'flex';
+  }
   const lbl = document.getElementById('label_fabrica');
-  if (lbl) lbl.innerHTML = 'Fábrica * <span style="font-size:10px;font-weight:500;color:#15803d;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:4px;padding:1px 5px;margin-left:4px">🔒 fixo</span>';
+  if (lbl) lbl.innerHTML = 'Fábrica *';
 }
 
 function _liberarFabrica() {
   const el = document.getElementById('f_fabrica');
   if (!el) return;
   el.disabled = false;
+  el.style.display = '';
   el.style.backgroundColor = '';
   el.style.color = '';
   document.getElementById('f_fabrica_lock').style.display = 'none';
   document.getElementById('f_fabrica_hint').style.display = 'none';
+  const card = document.getElementById('f_fabrica_card');
+  if (card) card.style.display = 'none';
   const lbl = document.getElementById('label_fabrica');
   if (lbl) lbl.innerHTML = 'Fábrica *';
 }
@@ -2587,7 +2614,7 @@ function _limparProdutoForm() {
   document.getElementById('f_produto_card').style.display = 'none';
   document.getElementById('f_produto_sel_aviso').style.display = 'none';
   document.getElementById('f_produto_icon').className = 'ti ti-search';
-  // Desbloquear e limpar UND
+  // Desbloquear e limpar UND → restaurar select
   const undEl = document.getElementById('f_und');
   if (undEl) {
     undEl.value = '';
@@ -2595,6 +2622,10 @@ function _limparProdutoForm() {
     undEl.style.backgroundColor = '';
     undEl.style.color = '';
   }
+  const wrap = document.getElementById('f_und_select_wrap');
+  const card = document.getElementById('f_und_card');
+  if (wrap) wrap.style.display = '';
+  if (card) card.style.display = 'none';
   document.getElementById('f_und_lock').style.display = 'none';
   document.getElementById('f_und_hint').style.display = 'none';
   _liberarFabrica();
@@ -3526,7 +3557,7 @@ function renderTabela() {
     const rowCls  =st==='expired'?'row-expired':st==='warning'?'row-warning':'row-ok';
     const badgeCls=st==='expired'?'badge-expired':st==='warning'?'badge-warning':'badge-ok';
     const badgeTxt=st==='expired'?'Vencido':st==='warning'?'Atenção':'OK';
-    const diasTxt =d<0?`${Math.abs(d)}d atrás`:d===0?'Hoje!':`${d}d`;
+    const diasTxt =d<0?`${Math.abs(d)}d atrás`:d===0?'<strong style="color:#dc2626;font-weight:900">Hoje!</strong>':`${d}d`;
     const qtdTxt  = `${p.quantidade||0}${p.und ? ' ' + p.und.charAt(0).toUpperCase() + p.und.slice(1).toLowerCase() : ''}`;
     const acoes   = `<div style="display:inline-flex;gap:6px;align-items:center"><button onclick="abrirEditModal(${p.id})" style="background:none;border:none;padding:2px 4px;font-size:15px;cursor:pointer;opacity:0.75;line-height:1" title="Editar">✏️</button><button onclick="deletar(${p.id})" style="background:none;border:none;padding:2px 4px;font-size:16px;font-weight:700;color:#dc2626;cursor:pointer;line-height:1" title="Excluir">✕</button></div>`;
     const badge   = `<td><span class="${badgeCls} text-xs font-bold rounded-full px-2 py-0.5">${badgeTxt}</span></td>`;
